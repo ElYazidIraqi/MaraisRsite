@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestion des Sondes</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/machine_dashboard.css') }}">
+
+    <!-- MON LIEN AVEC LE SCRIPT SUR MA VUE HTML -->
+    <script defer src="{{ url_for('static', filename='js/sondes.js') }}"></script>
+</head>
+<body>
+    <div class="page-container">
+      <div class="d-flex justify-content-end mt-3 mb-2 me-3">
+        <a href="/logout" class="btn btn-outline-danger btn-sm">Déconnexion</a>
+    </div>
+
+        <h1 class="mt-4">Gestion des Sondes</h1>
+
+        <!-- MENU DE NAVIGATION -->
+        <div class="menu">
+            <button class="menu-btn" onclick="window.location.href='/dashboard'">Emplacements</button>
+            <button class="menu-btn" onclick="window.location.href='/graphes'">Graphes</button>
+            <button class="menu-btn" onclick="window.location.href='/seuils'">Seuils</button>
+
+            <button class="menu-btn active" onclick="window.location.href='/sondes'">Sondes</button>
+            <button class="menu-btn" onclick="window.location.href='/alarmes'">Alarmes</button>
+        </div>
+
+        <!-- BOUTONS D’AJOUT -->
+<!-- FORMULAIRE D'AJOUT -->
+        <button id="ajouterSondeBtn" class="btn btn-success">Ajouter Sonde</button>
+        <input type="text" id="nomNouvelleSonde" placeholder="Nom de la sonde" style="display:none;">
+        <select id="selectEmplacement" style="display:none;"></select>
+        <button id="confirmerAjoutSonde" class="btn btn-success" style="display:none;">Confirmer</button>
+
+
+        <!-- TABLEAU DES SONDES -->
+        <div class="content active" id="sondes">
+            <h2>Liste des Sondes</h2>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Nom de la Sonde</th>
+                        <th>Emplacement</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Les lignes seront insérées dynamiquement via sondes.js -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <!-- MODALE DE CONFIRMATION -->
+<div class="modal fade" id="confirmationModal" tabindex="-1" aria-labelledby="confirmationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title" id="confirmationModalLabel">Confirmer la suppression</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body">
+          Êtes-vous sûr de vouloir supprimer <strong id="nomASupprimer"></strong> ?
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="button" class="btn btn-danger" id="btnConfirmerSuppression">Supprimer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Tableau de Bord - Alarmes</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/sondes.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/machine_dashboard.css') }}">
+
+    <script defer src="{{ url_for('static', filename='js/alarmes.js') }}"></script>
+</head>
+<body>
+    <!-- Zone pour messages dynamiques -->
+<div id="messageZone" style="position:fixed; top:20px; right:20px; z-index:9999;"></div>
+
+    <div class="page-container">
+        <div class="d-flex justify-content-end mt-3 mb-2 me-3">
+            <a href="/logout" class="btn btn-outline-danger btn-sm">Déconnexion</a>
+        </div>
+
+        <h1 class="mt-4">Gestion des Alarmes</h1>
+
+        <!-- MENU DE NAVIGATION -->
+        <div class="menu">
+            <button class="menu-btn" onclick="window.location.href='/dashboard'">Emplacements</button>
+            <button class="menu-btn" onclick="window.location.href='/graphes'">Graphes</button>
+            <button class="menu-btn" onclick="window.location.href='/seuils'">Seuils</button>
+            <button class="menu-btn" onclick="window.location.href='/sondes'">Sondes</button>
+            <button class="menu-btn active" onclick="window.location.href='/alarmes'">Alarmes</button>
+        </div>
+
+        <!-- FORMULAIRE D'AJOUT -->
+        <button id="ajouterAlarmeBtn" class="btn btn-success">Ajouter Alarme</button>
+        <input type="text" id="nomNouvelleAlarme" placeholder="Nom de l'alarme" style="display:none;">
+        <select id="selectSalle" style="display:none;"></select>
+        <button id="confirmerAjoutAlarme" class="btn btn-success" style="display:none;">Confirmer</button>
+
+        <!-- TABLEAU DES ALARMES -->
+        <div class="content active" id="alarmes">
+            <h2>Liste des Alarmes</h2>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Nom de l'Alarme</th>
+                        <th>Salle</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Les lignes seront générées dynamiquement par alarmes.js -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- MODALE DE CONFIRMATION -->
+    <div class="modal fade" id="confirmationModal" tabindex="-1" aria-labelledby="confirmationModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="confirmationModalLabel">Confirmer la suppression</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    Êtes-vous sûr de vouloir supprimer <strong id="nomASupprimer"></strong> ?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>    
+                    <button type="button" class="btn btn-danger" id="btnConfirmerSuppression">Supprimer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

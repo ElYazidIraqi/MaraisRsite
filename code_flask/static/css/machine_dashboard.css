@@ -1,0 +1,178 @@
+/* Importation de la police Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+/* Style global */
+body {
+    background: linear-gradient(135deg, #969696, #1e293b);
+    font-family: 'Poppins', sans-serif;
+    color: #fff;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+/* Cadre principal */
+.page-container {
+    width: 90%;
+    max-width: 1100px;
+    background: rgba(240, 233, 233, 0.849);
+    padding: 30px;
+    border-radius: 15px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    transition: transform 0.2s ease-in-out;
+}
+
+h1 {
+    text-align: center;
+    font-weight: 600;
+    color: #1d569c;
+}
+
+/* MENU NAVIGATION */
+.menu {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+.content.active{
+
+    color: #1e293b;
+}
+.menu-btn {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    margin: 0 5px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background 0.2s ease-in-out;
+}
+
+.menu-btn:hover, .menu-btn.active {
+    background: #2a4c75;
+}
+
+/* SECTION CONTENU */
+.content {
+    display: none;
+}
+
+.content.active {
+    display: block;
+}
+
+/* TABLEAU */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+    border-style: solid;
+    border-color:rgb(15, 15, 15);
+    
+}
+
+.table th, .table td {
+    padding: 12px;
+    text-align: left;
+}
+
+.table tbody tr:hover {
+    background: rgba(0, 123, 255, 0.25);
+    transition: background 0.2s ease-in-out;
+}
+
+/* BOUTON */
+
+.btn-primary {
+    background: #2a4c75;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 10px;
+    color: white;
+    font-weight: 600;
+    transition: all 0.2s ease-in-out;
+    box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.2),
+                -4px -4px 10px rgba(255, 255, 255, 0.1);
+}
+
+.btn-primary:hover {
+    background: #041125;
+    box-shadow: inset 4px 4px 6px rgba(0, 0, 0, 0.2),
+                inset -4px -4px 6px rgba(255, 255, 255, 0.1);
+}
+
+.btn-warning {
+    background: #2a4c75;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 10px;
+    color: white;
+    font-weight: 600;
+    transition: all 0.2s ease-in-out;
+    box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.2),
+                -4px -4px 10px rgba(255, 255, 255, 0.1);
+
+
+}
+
+.btn-warning:hover{
+    background: #041125;
+    box-shadow: inset 4px 4px 6px rgba(0, 0, 0, 0.2),
+                inset -4px -4px 6px rgba(255, 255, 255, 0.1);
+}
+
+.btn-danger{
+    background: #2a4c75;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 10px;
+    color: white;
+    font-weight: 600;
+    transition: all 0.2s ease-in-out;
+    box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.2),
+                -4px -4px 10px rgba(255, 255, 255, 0.1);
+
+
+}
+
+.btn-danger:hover{
+    background: #041125;
+    box-shadow: inset 4px 4px 6px rgba(0, 0, 0, 0.2),
+                inset -4px -4px 6px rgba(255, 255, 255, 0.1);
+}
+
+
+
+.btn-success{
+    background: #2a4c75;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 10px;
+    color: white;
+    font-weight: 600;
+    transition: all 0.2s ease-in-out;
+    box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.2),
+                -4px -4px 10px rgba(255, 255, 255, 0.1);
+
+
+}
+
+.btn-success:hover{
+    background: #041125;
+    box-shadow: inset 4px 4px 6px rgba(0, 0, 0, 0.2),
+                inset -4px -4px 6px rgba(255, 255, 255, 0.1);
+}
+
+.modal-body {
+
+    color: #041125;
+}

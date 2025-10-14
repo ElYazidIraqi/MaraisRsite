@@ -1,0 +1,189 @@
+services:
+  traefik:
+    image: traefik:latest
+    restart: always
+    container_name: traefik
+    command:
+      - "--api.dashboard=true"
+      - "--api.insecure=false"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      - "--entrypoints.mqttsecure.address=:8883"
+      - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
+      - "--entryPoints.web.http.redirections.entrypoint.scheme=https"
+      - "--entrypoints.websecure.asDefault=true"
+      - "--certificatesresolvers.moncertif.acme.tlschallenge=true"
+      #- "--certificatesresolvers.moncertif.acme.email=ton-email@example.com"
+      - "--certificatesresolvers.moncertif.acme.storage=/letsencrypt/acme.json"
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - reseau_site_web
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+      - "letsencrypt:/letsencrypt"
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.mydashboard.rule=Host(`traefik.marais2025.btssn.ovh`)
+      - traefik.http.routers.mydashboard.service=api@internal
+      - traefik.http.routers.mydashboard.middlewares=myauth
+      - traefik.http.routers.mydashboard.entrypoints=websecure
+      - traefik.http.routers.mydashboard.tls.certresolver=moncertif
+      - traefik.http.middlewares.myauth.basicauth.users=admin:$$2y$$05$$/nYDzk14gPdVnc/hglmTPeOAiXrgB1Pj7bhyVLvncjv7LSdk3vr42   #htpasswd -nbB admin "hyrome49#" 
+
+
+  servdb-3:
+    image: mariadb
+    restart: always
+    container_name: serveur_bdd
+    networks:
+      - reseau_site_web
+    volumes:
+      - vol_BDD:/var/lib/mysql
+    environment:
+      - 'MARIADB_ROOT_PASSWORD=hyrome49#'
+      - TZ=Europe/Paris
+
+  admin_BDD:
+    image: phpmyadmin
+    restart: always
+    container_name: phpmyadmin
+    networks:
+      - reseau_site_web
+    volumes:
+      - vol_phpmyadmin:/sessions
+    environment:
+      - 'PMA_HOST =servdb-3'
+      - 'PMA_ARBITRARY=1'
+      - TZ=Europe/Paris
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.pma.rule=Host(`phpmyadmin.marais2025.btssn.ovh`)"
+      - "traefik.http.routers.pma.entrypoints=websecure"
+      - "traefik.http.routers.pma.tls.certresolver=moncertif"
+      - "traefik.http.services.pma.loadbalancer.server.port=80"
+
+  grafana:
+    image: grafana/grafana
+    restart: always
+    container_name: grafana
+    networks:
+      - reseau_site_web
+    volumes:
+      - vol_grafana:/var/lib/grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=hyrome49#
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.grafana.rule=Host(`grafana.marais2025.btssn.ovh`)"
+      - "traefik.http.routers.grafana.entrypoints=websecure"
+      - "traefik.http.routers.grafana.tls.certresolver=moncertif"
+      - "traefik.http.services.grafana.loadbalancer.server.port=3000"
+      - "traefik.http.middlewares.remove-xframe.headers.customResponseHeaders.X-Frame-Options="
+      - "traefik.http.routers.grafana.middlewares=remove-xframe"
+
+  mosquitto:
+    image: eclipse-mosquitto:latest
+    container_name: mosquitto
+    restart: always
+    ports:
+      - "8883:8883"
+    volumes:
+      - mosquitto_data:/mosquitto/data
+      - ./mosquitto/config:/mosquitto/config
+      - ./mosquitto_certs:/mosquitto/certs
+    environment:
+      - TZ=Europe/Paris
+    command: ["mosquitto","-c","/mosquitto/config/mosquitto.conf"]
+    networks:
+      - reseau_site_web
+    labels:
+      - "traefik.enable=true"
+      - "traefik.tcp.routers.mqtt.rule=HostSNI(`mqtt.marais2025.btssn.ovh`)"
+      - "traefik.tcp.routers.mqtt.entrypoints=mqttsecure"
+      - "traefik.tcp.routers.mqtt.tls=true"
+      - "traefik.tcp.routers.mqtt.tls.passthrough=true"
+      - "traefik.tcp.routers.mqtt.tls.certresolver=moncertif"
+      - "traefik.tcp.routers.mqtt.service=mqtt"
+      - "traefik.tcp.services.mqtt.loadbalancer.server.port=8883"
+
+  flaskapp:
+    build:
+       context: ../MARAISRSITE
+       dockerfile: Dockerfile
+    container_name: flask_app
+    restart: always
+    ports:
+       - "5000:5000"
+    networks:
+       - reseau_site_web
+    depends_on:
+       - servdb-3
+    volumes:
+       - ../MARAISRSITE/code_flask:/app
+    labels:
+       - "traefik.enable=true"
+       - "traefik.http.routers.flask.rule=Host(`marais2025.btssn.ovh`)"
+       - "traefik.http.routers.flask.entrypoints=websecure"
+       - "traefik.http.routers.flask.tls.certresolver=moncertif"
+       - "traefik.http.services.flask.loadbalancer.server.port=5000"
+
+
+  subscriber_data:
+    build: ../Subscriber_data/app
+    container_name: subscriber_data
+    restart: always
+    depends_on:
+      - servdb-3
+    networks:
+      - reseau_site_web
+    volumes:
+      - ../Subscriber_data/app:/subscriber
+    environment:
+      - DB_HOST=serveur_bdd
+      - DB_USER=root
+      - DB_PASSWORD=hyrome49#
+      - DB_NAME=MaraisRsite
+      - MQTT_HOST=mosquitto
+      - MQTT_USER=root
+      - MQTT_PASSWORD=hyrome49#
+
+
+
+  publisher_seuils:
+    build: ../Publisher_seuils/app
+    container_name: publisher_seuils
+    restart: always
+    depends_on:
+      - servdb-3
+    networks:
+      - reseau_site_web
+    volumes:
+      - ../Publisher_seuils/app:/publisher
+    environment:
+      - DB_HOST=serveur_bdd
+      - DB_USER=root
+      - DB_PASSWORD=hyrome49#
+      - DB_NAME=MaraisRsite
+      - MQTT_HOST=mosquitto
+      - MQTT_USER=root
+      - MQTT_PASSWORD=hyrome49#
+
+
+
+volumes:
+  vol_BDD:
+  vol_grafana:
+  vol_phpmyadmin:
+  mosquitto_config:
+  mosquitto_data:
+  mosquitto_certs:
+  letsencrypt:
+networks:
+  reseau_site_web:

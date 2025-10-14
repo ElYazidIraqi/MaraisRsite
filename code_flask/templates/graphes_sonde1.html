@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Graphes - Sonde 1</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/graphes_sonde1.css') }}">
+
+    <style>
+        .grafana-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 20px;
+            justify-items: center;
+            margin-top: 20px;
+        }
+        h2 {
+            margin-top: 40px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container text-center">
+        <h1 class="mt-4">Graphiques - Sonde 1</h1>
+
+        <h2>Vue quotidienne</h2>
+        <div class="grafana-grid">
+            <iframe src="https://grafana.marais2025.btssn.ovh/d-solo/den1rh7gxxcsga/co2?orgId=1&from=now-24h&to=now&timezone=browser&panelId=1&__feature.dashboardSceneSolo" width="450" height="200" frameborder="0"></iframe>
+            <iframe src="https://grafana.marais2025.btssn.ovh/d-solo/een1rowk7fri8f/tvoc?orgId=1&from=now-24h&to=now&timezone=browser&panelId=1&__feature.dashboardSceneSolo" width="450" height="200" frameborder="0"></iframe>
+        </div>
+
+        <h2>Vue hebdomadaire</h2>
+        <div class="grafana-grid">
+            <iframe src="https://grafana.marais2025.btssn.ovh/d-solo/cen1fibtmcetce/co2?orgId=1&from=now-7d&to=now&timezone=browser&panelId=2&__feature.dashboardSceneSolo" width="450" height="200" frameborder="0"></iframe>
+            <iframe src="https://grafana.marais2025.btssn.ovh/d-solo/den1g3o5zgtfke/tvoc?orgId=1&from=now-7d&to=now&timezone=browser&panelId=2&__feature.dashboardSceneSolo" width="450" height="200" frameborder="0"></iframe>
+            <iframe src="https://grafana.marais2025.btssn.ovh/d-solo/cen1fibtmcetce/co2?orgId=1&from=now-30d&to=now&timezone=browser&panelId=3&__feature.dashboardSceneSolo" width="450" height="200" frameborder="0"></iframe>
+            <iframe src="https://grafana.marais2025.btssn.ovh/d-solo/den1g3o5zgtfke/tvoc?orgId=1&from=now-30d&to=now&timezone=browser&panelId=3&__feature.dashboardSceneSolo" width="450" height="200" frameborder="0"></iframe>
+
+        </div>
+
+        <button class="btn btn-secondary mt-4" onclick="window.location.href='/graphes'">
+            Retour aux sondes
+        </button>
+    </div>
+</body>
+</html>

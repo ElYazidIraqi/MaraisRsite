@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Graphes - Capteurs</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+    <div class="page-container text-center">
+        <div class="d-flex justify-content-end mt-3 mb-2 me-3">
+            <a href="/logout" class="btn btn-outline-danger btn-sm">Déconnexion</a>
+        </div>
+
+        <h1 class="mt-4">Visualisation des données de capteurs (Grafana)</h1>
+
+        <div class="d-flex justify-content-center my-4 gap-3 flex-wrap">
+            <a href="/graphes_sonde1" class="btn btn-outline-primary btn-lg">Sonde 1</a>
+            <a href="/graphes_sonde2" class="btn btn-outline-primary btn-lg">Sonde 2</a>
+            <a href="/graphes_sonde3" class="btn btn-outline-primary btn-lg">Sonde 3</a>
+        </div>
+
+        <!-- Exemple d’aperçu si tu veux afficher un graph de test ici -->
+
+        <button class="btn btn-primary mt-4" onclick="window.location.href='/dashboard'">
+            Retour au tableau de bord
+        </button>
+    </div>
+</body>
+</html>

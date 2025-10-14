@@ -1,0 +1,122 @@
+
+
+services:
+  traefik:
+    image: traefik:v3.1
+    restart: always
+    container_name: traefik
+    command:
+      - --log.level=DEBUG
+      - --accesslog=true
+      - "--api.dashboard=true"
+      #- "--api.insecure=true"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
+      - "--entryPoints.web.http.redirections.entrypoint.scheme=https"
+      - "--entrypoints.websecure.asDefault=true"
+      - "--certificatesresolvers.myresolver.acme.tlschallenge=true"
+      #- "--certificatesresolvers.myresolver.acme.email=ton-email@example.com"
+      - "--certificatesresolvers.myresolver.acme.storage=/letsencrypt/acme.json"
+    ports:
+      #- "8080:8080"
+      - "80:80"
+      - "443:443"
+    networks:
+      - reseau_site_web
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+      - "letsencrypt:/letsencrypt"
+    labels:
+     # A modifier (non fonctionnel)
+      - "traefik.enable=true"
+      - "traefik.http.routers.traefik.rule=Host(`marais2025.btssn.ovh`) && PathPrefix(`/traefik`)"
+     # - "traefik.http.routers.traefik.entrypoints=websecure"
+     # - "traefik.http.routers.traefik.rule=Host(`marais2025.btssn.ovh`)"
+      - "traefik.http.routers.traefik.service=api@internal"
+      - "traefik.http.routers.traefik.middlewares=myauth"
+      - "traefik.http.middlewares.myauth.basicauth.users=test:$$apr1$$H6uskkkW$$IgXLP6ewTrSuBkTrqE8wj/"
+     # - "traefik.http.routers.traefik.tls.certresolver=myresolver"
+     # - "traefik.http.services.traefik.loadbalancer.server.port=8080"
+     # - "traefik.http.middlewares.traefik-stripprefix.stripprefix.prefixes=/traefik"
+     # - "traefik.http.routers.traefik.middlewares=traefik-stripprefix"
+
+  servdb-3:
+    image: mariadb
+    restart: always
+    container_name: serveur_bdd
+    networks:
+      - reseau_site_web
+    volumes:
+      - vol_BDD:/var/lib/mysql
+    environment:
+      - 'MARIADB_ROOT_PASSWORD=hyrome49#'
+
+  admin_BDD:
+    image: phpmyadmin
+    restart: always
+    container_name: phpmyadmin
+    networks:
+      - reseau_site_web
+    volumes:
+      - vol_phpmyadmin:/sessions
+    environment:
+      - 'PMA_HOST =servdb-3'
+      - 'PMA_ABSOLUTE_URI=http://marais2025.btssn.ovh/phpmyadmin'
+      - 'PMA_ARBITRARY=1'
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.phpmyadmin.rule=Host(`marais2025.btssn.ovh`) && PathPrefix(`/phpmyadmin`)"
+      - "traefik.http.routers.phpmyadmin.entrypoints=websecure"
+      - "traefik.http.routers.phpmyadmin.tls.certresolver=myresolver"
+      - "traefik.http.services.phpmyadmin.loadbalancer.server.port=80"
+      - "traefik.http.middlewares.phpmyadmin-stripprefix.stripprefix.prefixes=/phpmyadmin"
+      - "traefik.http.routers.phpmyadmin.middlewares=phpmyadmin-stripprefix"
+     # - "traefik.http.middlewares.phpmyadmin-path.stripprefix.prefixes=/phpmyadmin" 
+     # - "traefik.http.middlewares.phpmyadmin-path.stripprefix.forceSlash=true"
+     # - "traefik.http.routers.phpmyadmin.middlewares=phpmyadmin-path"
+
+  grafana:
+    image: grafana/grafana
+    restart: always
+    container_name: grafana
+    networks:
+      - reseau_site_web
+    volumes:
+      - vol_grafana:/var/lib/grafana
+    environment:
+      - 'GF_SERVER_ROOT_URL=http://marais2025.btssn.ovh/grafana/'
+      - 'GF_SERVER_SERVE_FROM_SUB_PATH=true'
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.grafana.rule=Host(`marais2025.btssn.ovh`) && PathPrefix(`/grafana`)"
+      - "traefik.http.routers.grafana.entrypoints=websecure"
+      - "traefik.http.routers.grafana.tls.certresolver=myresolver"
+      - "traefik.http.services.grafana.loadbalancer.server.port=3000"
+
+  mosquitto:
+    image: eclipse-mosquitto:latest
+    container_name: mosquitto
+    restart: always
+    ports:
+      - 1883:1883
+    volumes:
+      - mosquitto_data:/mosquitto/data
+      - ./mosquitto/config:/mosquitto/config
+    environment:
+      - TZ=Europe/Paris
+    command: ["mosquitto","-c","/mosquitto/config/mosquitto.conf"]
+    networks:
+      - reseau_site_web
+
+volumes:
+  vol_BDD:
+  vol_grafana:
+  vol_phpmyadmin:
+  mosquitto_config:
+  mosquitto_data:
+  letsencrypt:
+networks:
+  reseau_site_web:

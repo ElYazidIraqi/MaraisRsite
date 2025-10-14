@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de bord</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css')}}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/accueil.css') }}">
+
+</head>
+<body>
+
+    <header>
+        <h1>Bienvenue sur le Tableau de Bord</h1>
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" class="logo">
+    </header>
+
+    <main>
+        <div class="salles">
+            <div class="salle">
+                <h2>Salle 1</h2>
+                <img src="{{ url_for('static', filename='images/salle1.jpg') }}" alt="Salle 1">
+                <p>Description de la salle 1...</p>
+            </div>
+            <div class="salle">
+                <h2>Salle 2</h2>
+                <img src="{{ url_for('static', filename='images/salle2.jpg') }}" alt="Salle 2">
+                <p>Description de la salle 2...</p>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>
